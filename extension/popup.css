@@ -1,0 +1,59 @@
+body {
+  width: 340px;
+  margin: 0;
+  padding: 14px;
+  font: 13px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif;
+  color: #101a33;
+  background: #edf0f1;
+}
+header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.logo {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: #101a33; color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; font-size: 15px;
+}
+h1 { margin: 0; font-size: 15px; }
+header p { margin: 0; color: #667; font-size: 11px; }
+
+.status { margin: 0 0 10px; padding: 7px 10px; border-radius: 8px; font-weight: 600; }
+.status.ok { background: #d9eadd; color: #2c7a4b; }
+.status.warn { background: #f6e8c9; color: #8a6210; }
+.status.bad { background: #f3dbd3; color: #c23b2a; }
+
+textarea {
+  width: 100%; box-sizing: border-box; resize: vertical;
+  border: 1px solid #c8cdd1; border-radius: 10px; padding: 9px 10px;
+  font: inherit; background: #fff;
+}
+textarea:focus { outline: 2px solid #2c5f7c; }
+button {
+  width: 100%; margin-top: 8px; padding: 9px;
+  border: 0; border-radius: 999px; cursor: pointer;
+  background: #2c5f7c; color: #fff; font-weight: 700; font-size: 13px;
+}
+button:disabled { opacity: 0.5; }
+
+#result { margin-top: 12px; background: #fff; border-radius: 12px; padding: 12px; border: 2px solid #d89a22; }
+#result.scam { border-color: #c23b2a; }
+#result.suspicious { border-color: #d89a22; }
+#result.safe { border-color: #2c7a4b; }
+#result.scam .verdict strong { color: #c23b2a; }
+#result.suspicious .verdict strong { color: #b57e14; }
+#result.safe .verdict strong { color: #2c7a4b; }
+.verdict { margin: 0; font-size: 15px; }
+.verdict span { font-size: 11px; color: #667; text-transform: uppercase; }
+#result p { margin: 6px 0 0; }
+#result ul { margin: 6px 0 0; padding-left: 18px; }
+.action { font-weight: 600; }
+.links { display: flex; gap: 8px; margin-top: 10px; }
+.links a {
+  padding: 7px 12px; border-radius: 999px; text-decoration: none;
+  font-weight: 700; font-size: 12px;
+  background: #101a33; color: #fff;
+}
+.links a + a { background: #fff; color: #101a33; border: 2px solid #101a33; }
+.source { color: #889; font-size: 11px; }
+
+footer { margin-top: 10px; text-align: right; }
+footer a { color: #2c5f7c; font-weight: 600; text-decoration: none; font-size: 12px; }

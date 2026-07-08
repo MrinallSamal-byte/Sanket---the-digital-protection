@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+
+# production
+build/
+
+# env - never commit real secrets
+.env
+.env.local
+.env*.local
+
+# local anonymized interaction log (never commit real usage data)
+data/*.jsonl
+
+# typescript incremental build state
+*.tsbuildinfo
+
+# misc
+.DS_Store
+*.log
+npm-debug.log*
