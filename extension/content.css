@@ -1,0 +1,96 @@
+/* Sanket content-script UI. Everything is prefixed and !important'd because
+   it renders inside arbitrary pages that fight back with their own CSS. */
+
+.sanket-risky-link {
+  text-decoration: underline wavy #c23b2a !important;
+  text-underline-offset: 3px !important;
+}
+
+#sanket-banner {
+  all: initial;
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  z-index: 2147483647 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  padding: 10px 16px !important;
+  font: 14px/1.45 system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+  color: #fff !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25) !important;
+}
+.sanket-banner-high { background: #c23b2a !important; }
+.sanket-banner-medium { background: #b57e14 !important; }
+#sanket-banner strong { font-weight: 700 !important; }
+.sanket-banner-link {
+  color: #fff !important;
+  font-weight: 700 !important;
+  text-decoration: underline !important;
+  margin-left: 4px !important;
+  white-space: nowrap !important;
+}
+.sanket-banner-close {
+  all: initial;
+  margin-left: auto !important;
+  cursor: pointer !important;
+  color: #fff !important;
+  font: 700 20px/1 system-ui, sans-serif !important;
+  padding: 2px 10px !important;
+}
+
+.sanket-overlay {
+  all: initial;
+  position: fixed !important;
+  right: 16px !important;
+  bottom: 16px !important;
+  z-index: 2147483647 !important;
+  width: 340px !important;
+  max-width: calc(100vw - 32px) !important;
+  max-height: 70vh !important;
+  overflow-y: auto !important;
+  background: #fff !important;
+  color: #101a33 !important;
+  border-radius: 14px !important;
+  border: 2px solid #d89a22 !important;
+  box-shadow: 0 8px 30px rgba(16, 26, 51, 0.3) !important;
+  padding: 14px 16px !important;
+  font: 13px/1.5 system-ui, -apple-system, 'Segoe UI', sans-serif !important;
+  display: block !important;
+}
+.sanket-overlay-scam { border-color: #c23b2a !important; }
+.sanket-overlay-suspicious { border-color: #d89a22 !important; }
+.sanket-overlay-safe { border-color: #2c7a4b !important; }
+.sanket-overlay-loading { border-color: #101a33 !important; font-weight: 600 !important; }
+
+.sanket-overlay-head { display: flex !important; align-items: baseline !important; gap: 6px !important; }
+.sanket-overlay-head strong { font: 800 16px/1.2 system-ui, sans-serif !important; }
+.sanket-overlay-scam .sanket-overlay-head strong { color: #c23b2a !important; }
+.sanket-overlay-suspicious .sanket-overlay-head strong { color: #b57e14 !important; }
+.sanket-overlay-safe .sanket-overlay-head strong { color: #2c7a4b !important; }
+.sanket-overlay-head span { color: #667 !important; font-size: 11px !important; text-transform: uppercase !important; }
+.sanket-overlay-close {
+  all: initial;
+  margin-left: auto !important;
+  cursor: pointer !important;
+  color: #99a !important;
+  font: 700 18px/1 system-ui, sans-serif !important;
+  padding: 0 4px !important;
+}
+.sanket-overlay p { margin: 8px 0 0 !important; }
+.sanket-overlay ul { margin: 8px 0 0 !important; padding-left: 18px !important; }
+.sanket-overlay li { margin: 2px 0 !important; }
+.sanket-overlay-action { font-weight: 600 !important; }
+.sanket-overlay-links { display: flex !important; gap: 8px !important; margin-top: 10px !important; }
+.sanket-overlay-links a {
+  all: initial;
+  cursor: pointer !important;
+  font: 700 12px/1 system-ui, sans-serif !important;
+  padding: 8px 14px !important;
+  border-radius: 999px !important;
+  background: #101a33 !important;
+  color: #fff !important;
+}
+.sanket-overlay-links a + a { background: #fff !important; color: #101a33 !important; border: 2px solid #101a33 !important; }
+.sanket-overlay-source { color: #889 !important; font-size: 11px !important; }

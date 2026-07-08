@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Sanket settings</title>
+  <style>
+    body {
+      max-width: 560px; margin: 40px auto; padding: 0 20px;
+      font: 14px/1.6 system-ui, -apple-system, 'Segoe UI', sans-serif;
+      color: #101a33; background: #edf0f1;
+    }
+    h1 { font-size: 20px; }
+    label { display: block; font-weight: 700; margin-top: 18px; }
+    .hint { color: #667; font-size: 12px; margin: 3px 0 6px; }
+    input[type='url'], select {
+      width: 100%; box-sizing: border-box; padding: 8px 10px;
+      border: 1px solid #c8cdd1; border-radius: 8px; font: inherit; background: #fff;
+    }
+    .row { display: flex; align-items: center; gap: 8px; margin-top: 18px; }
+    .row label { margin: 0; }
+    button {
+      margin-top: 22px; padding: 9px 22px; border: 0; border-radius: 999px;
+      background: #2c5f7c; color: #fff; font-weight: 700; cursor: pointer; font-size: 14px;
+    }
+    #saved { color: #2c7a4b; font-weight: 700; margin-left: 10px; visibility: hidden; }
+    .privacy { margin-top: 26px; padding: 12px 14px; background: #fff; border-radius: 10px; font-size: 12px; color: #445; }
+  </style>
+</head>
+<body>
+  <h1>Sanket settings</h1>
+
+  <label for="serverUrl">Sanket server URL (optional, enables AI checks)</label>
+  <p class="hint">
+    e.g. <code>https://your-sanket-deployment.example.com</code>. Leave empty to use only the
+    built-in offline rule engine. Only text you explicitly check (right-click or popup) is ever sent there.
+  </p>
+  <input type="url" id="serverUrl" placeholder="https://…" />
+
+  <label for="language">Reply language for AI checks</label>
+  <select id="language">
+    <option value="auto">Auto-detect</option>
+    <option value="Hindi">हिंदी</option>
+    <option value="Odia">ଓଡ଼ିଆ</option>
+    <option value="Bengali">বাংলা</option>
+    <option value="Tamil">தமிழ்</option>
+    <option value="Telugu">తెలుగు</option>
+    <option value="Marathi">मराठी</option>
+    <option value="English">English</option>
+  </select>
+
+  <div class="row">
+    <input type="checkbox" id="autoScan" />
+    <label for="autoScan">Scan pages automatically for scam patterns (offline, on this device)</label>
+  </div>
+
+  <button id="save">Save</button><span id="saved">Saved ✓</span>
+
+  <div class="privacy">
+    <strong>Privacy:</strong> automatic page scanning runs entirely on your device and sends nothing anywhere.
+    Text is sent to your configured server only when you explicitly ask for a check. Sanket stores no browsing history.
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
