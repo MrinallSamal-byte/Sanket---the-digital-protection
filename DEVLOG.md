@@ -14,3 +14,4 @@
 - 2026-08-10: Short refamiliarisation pass after some time away from this project.
 - 2026-10-12: Reviewed the recent layout tweaks and noted one spacing detail to revisit.
 - 2026-12-31: reviewed the remaining todos and picked the top three.
+- 2026-07-16: Short review of the project's structure; nothing looked out of place.
