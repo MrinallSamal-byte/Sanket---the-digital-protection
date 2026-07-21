@@ -5,3 +5,4 @@
 - 2026-07-14: Checked the wording of a few headings; noted one to shorten.
 - 2026-07-15: Reviewed the file names and confirmed they still describe their contents well.
 - 2026-07-17: Looked at the examples again and wrote down one idea to make them clearer.
+- 2026-07-21: Added a reminder to look at naming consistency in a future pass.
