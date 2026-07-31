@@ -7,3 +7,4 @@
 - 2026-07-17: Looked at the examples again and wrote down one idea to make them clearer.
 - 2026-07-21: Added a reminder to look at naming consistency in a future pass.
 - 2026-07-28: Wrote a two-line reminder about a docs gap to fill later.
+- 2026-07-31: Glanced over the configuration files and wrote down what each one does.
