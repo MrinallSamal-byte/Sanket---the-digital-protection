@@ -9,3 +9,4 @@
 - 2026-07-28: Wrote a two-line reminder about a docs gap to fill later.
 - 2026-07-31: Glanced over the configuration files and wrote down what each one does.
 - 2026-08-01: Checked recent issues and bookmarked the ones that look quick to handle.
+- 2026-08-03: Quick planning pass: broke the next bit of work into smaller steps.
