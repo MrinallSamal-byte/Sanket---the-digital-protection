@@ -10,3 +10,4 @@
 - 2026-07-31: Glanced over the configuration files and wrote down what each one does.
 - 2026-08-01: Checked recent issues and bookmarked the ones that look quick to handle.
 - 2026-08-03: Quick planning pass: broke the next bit of work into smaller steps.
+- 2026-08-05: Took stock of what is done and what is still open in this repo.
