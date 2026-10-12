@@ -12,3 +12,4 @@
 - 2026-08-03: Quick planning pass: broke the next bit of work into smaller steps.
 - 2026-08-05: Took stock of what is done and what is still open in this repo.
 - 2026-08-10: Short refamiliarisation pass after some time away from this project.
+- 2026-10-12: Reviewed the recent layout tweaks and noted one spacing detail to revisit.
