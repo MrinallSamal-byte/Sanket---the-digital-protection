@@ -24,7 +24,7 @@ const STEPS = [
     n: '03',
     icon: MessageSquareText,
     title: 'You get a verdict',
-    body: "Claude reasons over the signals and explains the risk in plain language - in whichever language you're comfortable in.",
+    body: "An AI model reasons over the signals and explains the risk in plain language - in whichever language you're comfortable in.",
   },
   {
     n: '04',
@@ -46,39 +46,49 @@ const CATEGORIES = [
   'Electricity disconnection',
   'Sextortion',
   'SIM re-KYC',
+  'OTP / PIN requests',
+  'Screen-sharing apps',
+  'APK files',
+  'Fake traffic challan',
+  '"New number" money requests',
   'Fake customer care',
 ];
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-paper">
-      <section className="mx-auto grid max-w-6xl gap-10 px-6 pb-16 pt-14 md:grid-cols-[1.1fr_1fr] md:items-center md:pt-20">
-        <div>
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wide text-ink/60">
+    <main id="main" className="min-h-screen bg-paper">
+      <section className="mx-auto grid max-w-6xl gap-8 px-4 pb-12 pt-8 sm:px-6 md:grid-cols-[1.1fr_1fr] md:content-center md:items-start md:gap-x-10 md:gap-y-6 md:pb-16 md:pt-14">
+        <div className="md:self-end">
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-ink/15 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wide text-ink/70">
             <span className="h-1.5 w-1.5 rounded-full bg-verdict-safe" /> Works over WhatsApp &amp; SMS - no app install
           </p>
           <h1 className="font-display text-4xl font-extrabold leading-[1.05] tracking-tight text-ink sm:text-5xl">
             Forward it here <span className="text-signal">before</span> you tap anything.
           </h1>
-          <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink/70">
+          <p className="mt-5 max-w-lg text-lg leading-relaxed text-ink/75">
             Paste a suspicious message, link, or screenshot. Get a plain-language verdict in seconds, in your
             language, plus a one-tap route to report it.
           </p>
 
-          <dl className="mt-8 grid grid-cols-3 gap-4 border-t border-ink/10 pt-6">
+        </div>
+
+        <div className="min-w-0 md:col-start-2 md:row-span-2 md:row-start-1">
+          <ChatSimulator />
+        </div>
+
+        <div className="min-w-0 md:self-start">
+          <dl className="grid grid-cols-3 gap-3 sm:gap-4 border-t border-ink/10 pt-6">
             {STATS.map((s) => (
               <div key={s.label}>
-                <dt className="font-display text-xl font-extrabold text-ink sm:text-2xl">{s.value}</dt>
-                <dd className="mt-1 text-xs leading-snug text-ink/55">{s.label}</dd>
+                <dt className="font-display text-lg font-extrabold text-ink sm:text-2xl">{s.value}</dt>
+                <dd className="mt-1 text-xs leading-snug text-ink/70">{s.label}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-3 text-[11px] text-ink/40">
+          <p className="mt-3 text-xs text-ink/65">
             Sources: Ministry of Home Affairs 2025 data; LocalCircles UPI fraud survey, June 2025.
           </p>
         </div>
-
-        <ChatSimulator />
       </section>
 
       <section className="border-y border-ink/10 bg-white">
@@ -118,7 +128,7 @@ export default function Home() {
               <span className="font-display text-3xl font-extrabold text-ink/10">{step.n}</span>
               <step.icon className="mt-2 h-6 w-6 text-signal" strokeWidth={2} />
               <h3 className="mt-3 font-display text-base font-bold text-ink">{step.title}</h3>
-              <p className="mt-1.5 text-sm leading-relaxed text-ink/60">{step.body}</p>
+              <p className="mt-1.5 text-sm leading-relaxed text-ink/70">{step.body}</p>
             </div>
           ))}
         </div>
@@ -127,7 +137,7 @@ export default function Home() {
       <section className="border-t border-ink/10 bg-white">
         <div className="mx-auto max-w-6xl px-6 py-16">
           <h2 className="font-display text-2xl font-extrabold text-ink sm:text-3xl">What it&apos;s tuned to catch</h2>
-          <p className="mt-2 max-w-2xl text-sm text-ink/60">
+          <p className="mt-2 max-w-2xl text-sm text-ink/70">
             A rule-based pass built from the patterns MHA and I4C flag most often, backed by an AI layer for
             everything the rules miss.
           </p>
@@ -145,20 +155,23 @@ export default function Home() {
       </section>
 
       <footer className="mx-auto max-w-6xl px-6 py-10">
-        <div className="flex flex-col gap-3 border-t border-ink/10 pt-6 text-xs text-ink/45 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 border-t border-ink/10 pt-6 text-xs text-ink/65 sm:flex-row sm:items-center sm:justify-between">
           <p>Sanket is a prototype. It supports your judgment - it doesn&apos;t replace the police, your bank, or 1930.</p>
-          <div className="flex gap-4">
-            <a href="/stats" className="font-semibold text-ink/60 hover:text-signal">
+          <div className="flex flex-wrap gap-x-4 gap-y-2">
+            <a href="/help" className="font-semibold text-ink/70 hover:text-signal">
+              Lost money?
+            </a>
+            <a href="/stats" className="font-semibold text-ink/70 hover:text-signal">
               Live stats
             </a>
-            <a href="tel:1930" className="font-semibold text-ink/60 hover:text-signal">
+            <a href="tel:1930" className="font-semibold text-ink/70 hover:text-signal">
               Call 1930
             </a>
             <a
               href="https://cybercrime.gov.in"
               target="_blank"
               rel="noopener noreferrer"
-              className="font-semibold text-ink/60 hover:text-signal"
+              className="font-semibold text-ink/70 hover:text-signal"
             >
               cybercrime.gov.in
             </a>

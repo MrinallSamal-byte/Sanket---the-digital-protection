@@ -15,6 +15,8 @@ import { analyzeUrl } from '../lib/detection/urlAnalysis.ts';
 import { rateLimit } from '../lib/ratelimit.ts';
 import { fallbackVerdict } from '../lib/detection/fallback.ts';
 import { extractSignals } from '../lib/detection/signals.ts';
+import { buildComplaint, EMPTY_COMPLAINT } from '../lib/complaint.ts';
+import { verdictText } from '../lib/uiText.ts';
 import { CORPUS_SCAMS, CORPUS_LEGIT, RISKY_URLS, SAFE_URLS } from './corpus.mts';
 
 // --- scanText: the demo's own sample messages must all trigger -----------
@@ -97,6 +99,13 @@ assert.deepEqual(signals.upiIds, ['winner@okaxis']);
 assert.equal(signals.links[0].host, 'sbi-kyc-verify.xyz');
 assert.equal(signals.links[0].risk, 'high');
 assert.ok(signals.links[0].reasons.length >= 2);
+
+const draft = buildComplaint({ ...EMPTY_COMPLAINT, amount: '5000', when: '2026-01-02T10:30' });
+assert.ok(draft.includes('Amount lost (Rs): 5000'));
+assert.ok(draft.includes('Date and time of incident: 2026-01-02 10:30'));
+assert.ok(draft.includes('Transaction / UTR number: (not known)'));
+assert.equal(verdictText('hi').SCAM, 'धोखा');
+assert.equal(verdictText('__proto__').SCAM, 'SCAM', 'unknown language codes fall back to English');
 
 // --- rateLimit: window boundary and key isolation -------------------------
 for (let i = 0; i < 5; i++) assert.ok(rateLimit('t:a', 5), `call ${i + 1}/5 must pass`);

@@ -23,10 +23,15 @@ const config: Config = {
         verdict: {
           scam: '#C23B2A',
           'scam-soft': '#F3DBD3',
+          // the *-ink shades are for text: the base hues fail contrast on the
+          // soft backgrounds
+          'scam-ink': '#9E2A1C',
           suspicious: '#D89A22',
           'suspicious-soft': '#F6E8C9',
+          'suspicious-ink': '#6E4A00',
           safe: '#2C7A4B',
           'safe-soft': '#D9EADD',
+          'safe-ink': '#1E5A36',
         },
         signal: '#2C5F7C',
       },
