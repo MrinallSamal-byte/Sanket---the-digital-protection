@@ -26,6 +26,8 @@ function formatForSms(result: AnalysisResult): string {
 
 function escapeXml(input: string): string {
   return input
+    // control characters are illegal in XML 1.0 and would void the whole reply
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g, '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -62,7 +64,9 @@ function verifyTwilioSignature(req: NextRequest, form: FormData): boolean {
     .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
   const payload = url + params.map(([k, v]) => k + v).join('');
   const expected = crypto.createHmac('sha1', token).update(payload).digest('base64');
-  return signature.length === expected.length && crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
+  const a = Buffer.from(signature);
+  const b = Buffer.from(expected);
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 export async function POST(req: NextRequest) {

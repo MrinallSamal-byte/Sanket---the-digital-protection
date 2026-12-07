@@ -30,7 +30,10 @@ function verifySignature(rawBody: string, header: string | null): boolean {
   if (!header?.startsWith('sha256=')) return false;
   const expected = crypto.createHmac('sha256', APP_SECRET).update(rawBody).digest('hex');
   const given = header.slice('sha256='.length);
-  return given.length === expected.length && crypto.timingSafeEqual(Buffer.from(given), Buffer.from(expected));
+  const a = Buffer.from(given);
+  const b = Buffer.from(expected);
+  // compare BYTE lengths: a non-ASCII header would make timingSafeEqual throw
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
 
 /**
@@ -91,6 +94,9 @@ function alreadySeen(id: string): boolean {
 const HELP_TEXT =
   'I can check forwarded text, links, or screenshots. Please forward the suspicious message as text or a photo.';
 
+const MEDIA_FAILED_TEXT =
+  'I could not open that screenshot, so it has NOT been checked. Please send it again, or type out what it says.';
+
 async function handleMessage(message: any): Promise<void> {
   if (!message?.id || !message.from || alreadySeen(message.id)) return;
   const from = message.from as string;
@@ -104,9 +110,17 @@ async function handleMessage(message: any): Promise<void> {
     text = message.text?.body ?? '';
   } else if (message.type === 'image') {
     text = message.image?.caption ?? '';
-    const media = await fetchWhatsAppMedia(message.image.id);
-    imageBase64 = media.base64;
-    imageMediaType = media.mimeType;
+    try {
+      const media = await fetchWhatsAppMedia(message.image.id);
+      imageBase64 = media.base64;
+      imageMediaType = media.mimeType;
+    } catch (err) {
+      // The id is already marked seen, so staying silent here would leave the
+      // person with no reply at all. Check the caption, or say what happened.
+      console.error('[sanket] media download failed:', err);
+      await sendWhatsAppText(from, MEDIA_FAILED_TEXT);
+      if (!text.trim()) return;
+    }
   } else if (message.type === 'reaction') {
     return; // a thumbs-up on our own reply is not something to analyze or answer
   } else {

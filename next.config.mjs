@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // A lockfile higher up the tree would otherwise be picked as the root.
+  outputFileTracingRoot: import.meta.dirname,
   async headers() {
     return [
       {

@@ -20,18 +20,46 @@ const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'im
 // Language names only ("Hindi", "Odia"). Anything freer would let a caller
 // smuggle instructions into the prompt, which sits OUTSIDE the
 // <forwarded_message> data fence in llmAnalyzer.ts.
+const MAX_BODY_BYTES = 8_000_000;
+const BASE64_RX = /^[A-Za-z0-9+/]+={0,2}$/;
 const LANGUAGE_RX = /^[A-Za-z][A-Za-z ()-]{1,39}$/;
+
+/**
+ * Reads the body while counting bytes. Content-Length alone is not a limit:
+ * a chunked request carries none. Returns null once the cap is exceeded.
+ */
+async function readCapped(req: NextRequest): Promise<string | null> {
+  const reader = req.body?.getReader();
+  if (!reader) return '';
+  const chunks: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_BODY_BYTES) {
+      await reader.cancel();
+      return null;
+    }
+    chunks.push(value);
+  }
+  return Buffer.concat(chunks).toString('utf-8');
+}
 
 // This is a public endpoint that spends money (an LLM call) per request.
 export async function POST(req: NextRequest) {
-  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'local';
+  // The client can prepend anything to x-forwarded-for; the entry added by the
+  // nearest proxy (the last one) is the only one it cannot choose.
+  const ip =
+    req.headers.get('x-real-ip')?.trim() || req.headers.get('x-forwarded-for')?.split(',').pop()?.trim() || 'local';
   if (!rateLimit(`analyze:${ip}`, 20)) {
     return NextResponse.json(
       { error: 'Too many checks in a row. Please wait a minute and try again.' },
-      { status: 429 }
+      { status: 429, headers: { 'Retry-After': '60' } }
     );
   }
-  if (Number(req.headers.get('content-length') || 0) > 8_000_000) {
+  const raw = await readCapped(req).catch(() => '');
+  if (raw === null) {
     return NextResponse.json(
       { error: 'That upload is too large. Screenshots up to 5 MB are supported.' },
       { status: 413 }
@@ -40,7 +68,7 @@ export async function POST(req: NextRequest) {
 
   let body: Record<string, unknown>;
   try {
-    body = await req.json();
+    body = JSON.parse(raw);
   } catch {
     return NextResponse.json({ error: 'Request body must be JSON.' }, { status: 400 });
   }
@@ -75,6 +103,9 @@ export async function POST(req: NextRequest) {
       { error: 'Only JPEG, PNG, GIF, or WebP screenshots are supported.' },
       { status: 400 }
     );
+  }
+  if (imageBase64 && !BASE64_RX.test(imageBase64)) {
+    return NextResponse.json({ error: 'imageBase64 is not valid base64.' }, { status: 400 });
   }
   const language =
     typeof preferredLanguage === 'string' && LANGUAGE_RX.test(preferredLanguage) ? preferredLanguage : undefined;
