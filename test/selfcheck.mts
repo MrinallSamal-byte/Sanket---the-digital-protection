@@ -10,9 +10,12 @@
 // runs, not here.
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { scanText } from '../lib/detection/patterns.ts';
+import { scanText, SCAM_PATTERNS } from '../lib/detection/patterns.ts';
 import { analyzeUrl } from '../lib/detection/urlAnalysis.ts';
 import { rateLimit } from '../lib/ratelimit.ts';
+import { fallbackVerdict } from '../lib/detection/fallback.ts';
+import { extractSignals } from '../lib/detection/signals.ts';
+import { CORPUS_SCAMS, CORPUS_LEGIT, RISKY_URLS, SAFE_URLS } from './corpus.mts';
 
 // --- scanText: the demo's own sample messages must all trigger -----------
 const digitalArrest = scanText(
@@ -55,6 +58,46 @@ assert.equal(analyzeUrl('https://www.sbi.co.in/netbanking').brandImpersonation, 
 assert.equal(analyzeUrl('http://::::').riskScore, 40, 'unparsable URL is itself a mild signal');
 assert.ok(analyzeUrl('http://secure.login.verify.sbi-alert.top/a').excessiveSubdomains, 'deep subdomain chains must be flagged');
 
+// --- regression corpus: missed scams and false alarms found in review -------
+for (const [category, text] of CORPUS_SCAMS) {
+  const ids = scanText(text).matchedCategories.map((m) => m.id);
+  assert.ok(ids.includes(category), `expected ${category} for "${text}", got [${ids}]`);
+}
+for (const text of CORPUS_LEGIT) {
+  const ids = scanText(text).matchedCategories.map((m) => m.id);
+  assert.deepEqual(ids, [], `legitimate message must not match: "${text}"`);
+}
+for (const url of RISKY_URLS) assert.ok(analyzeUrl(url).riskScore >= 50, `must be high risk: ${url}`);
+for (const url of SAFE_URLS) assert.equal(analyzeUrl(url).riskScore, 0, `must not be flagged: ${url}`);
+
+assert.deepEqual(scanText('see https://sbi-x.xyz/a. and (www.foo.top)').urls, ['https://sbi-x.xyz/a', 'www.foo.top']);
+assert.deepEqual(scanText('pay at indiapost-track.top today').urls, ['indiapost-track.top'], 'bare domains are links');
+assert.deepEqual(scanText('mail john@example.com or john@sbi.co.in').urls, [], 'e-mail addresses are not links');
+assert.deepEqual(scanText('mail john@sbi.co.in').upiIds, [], 'e-mail addresses are not UPI ids');
+assert.deepEqual(scanText('a/c 123456789012345 txn 98765432109876').phoneNumbers, [], 'no numbers cut out of longer ones');
+
+// --- offline fallback verdict -----------------------------------------------
+const preScanOf = (text: string) => {
+  const scan = scanText(text);
+  return { ...scan, matchedCategories: scan.matchedCategories.map((m) => m.id), urls: scan.urls.map(analyzeUrl) };
+};
+const unread = fallbackVerdict(preScanOf(''), { hasImage: true });
+assert.equal(unread.verdict, 'SUSPICIOUS', 'a screenshot nobody could read must never be LIKELY_SAFE');
+assert.equal(unread.confidence, 0);
+const hindiText = 'आपका बैंक खाता बंद हो जाएगा। तुरंत KYC अपडेट करें';
+const hindi = fallbackVerdict(preScanOf(hindiText), { text: hindiText });
+assert.equal(hindi.language, 'hi', 'script decides the reply language');
+assert.ok(hindi.redFlags[0].startsWith('Fake KYC'), 'red flags are readable labels, not ids');
+assert.equal(fallbackVerdict(preScanOf(hindiText), { text: hindiText, preferredLanguage: 'Tamil' }).language, 'ta');
+assert.equal(fallbackVerdict(preScanOf('hi'), { preferredLanguage: 'constructor' }).language, 'en');
+assert.ok(fallbackVerdict(preScanOf('digital arrest'), { helpline: '155260' }).recommendedAction.includes('155260'));
+
+const signals = extractSignals('Pay to winner@okaxis or call 9876543210, then open http://sbi-kyc-verify.xyz/u');
+assert.deepEqual(signals.upiIds, ['winner@okaxis']);
+assert.equal(signals.links[0].host, 'sbi-kyc-verify.xyz');
+assert.equal(signals.links[0].risk, 'high');
+assert.ok(signals.links[0].reasons.length >= 2);
+
 // --- rateLimit: window boundary and key isolation -------------------------
 for (let i = 0; i < 5; i++) assert.ok(rateLimit('t:a', 5), `call ${i + 1}/5 must pass`);
 assert.equal(rateLimit('t:a', 5), false, 'call 6/5 must be blocked');
@@ -73,7 +116,12 @@ const PARITY_TEXTS = [
   'Dinner at 8 tonight? Bring the badminton racket.',
   'Instant loan approved! Work from home, daily income Rs 5000. Registration fee Rs 99.',
 ];
-for (const text of PARITY_TEXTS) {
+assert.deepEqual(
+  ExtDetect.SCAM_PATTERNS.map((p: { id: string; severity: string; patterns: RegExp[] }) => [p.id, p.severity, p.patterns.map(String)]),
+  SCAM_PATTERNS.map((p) => [p.id, p.severity, p.patterns.map(String)]),
+  'extension patterns must be identical to the web app patterns'
+);
+for (const text of [...PARITY_TEXTS, ...CORPUS_SCAMS.map(([, t]) => t), ...CORPUS_LEGIT]) {
   const ours = scanText(text);
   const theirs = ExtDetect.scanText(text);
   assert.deepEqual(
@@ -82,8 +130,10 @@ for (const text of PARITY_TEXTS) {
     `extension scanText must match web app for: ${text.slice(0, 40)}…`
   );
   assert.equal(theirs.highestSeverity, ours.highestSeverity);
+  assert.deepEqual(theirs.urls, ours.urls);
+  assert.equal(ExtDetect.localVerdict(text).verdict, fallbackVerdict(preScanOf(text)).verdict, `verdict parity: ${text}`);
 }
-const PARITY_URLS = ['http://sbi-kyc-verify.xyz/update', 'https://bit.ly/3xYz', 'http://192.168.4.21/login', 'https://www.sbi.co.in/netbanking', 'http://::::'];
+const PARITY_URLS = ['http://sbi-kyc-verify.xyz/update', 'https://bit.ly/3xYz', 'http://192.168.4.21/login', 'https://www.sbi.co.in/netbanking', 'http://::::', ...RISKY_URLS, ...SAFE_URLS];
 for (const url of PARITY_URLS) {
   assert.deepEqual(ExtDetect.analyzeUrl(url), analyzeUrl(url), `extension analyzeUrl must match web app for ${url}`);
 }

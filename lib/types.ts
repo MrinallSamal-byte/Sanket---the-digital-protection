@@ -9,6 +9,11 @@ export interface UrlSignal {
   isIpAddress: boolean;
   brandImpersonation: string | null;
   excessiveSubdomains: boolean;
+  /** brand name combined with words like "kyc" / "verify" / "reward" */
+  lureWords: boolean;
+  /** "user@host" or punycode tricks that hide the real destination */
+  disguised: boolean;
+  apkDownload: boolean;
   /** 0-100 heuristic only - not a threat-intel verdict by itself. */
   riskScore: number;
 }
@@ -36,6 +41,14 @@ export interface AnalysisResult {
   usedFallback: boolean;
   /** which engine produced the verdict: anthropic | gemini | groq | openrouter | rules */
   provider?: string;
+  /** links / UPI ids / numbers found in the submitted text */
+  signals?: MessageSignals;
+}
+
+export interface MessageSignals {
+  links: { url: string; host: string; risk: 'high' | 'medium' | 'none'; reasons: string[] }[];
+  upiIds: string[];
+  phoneNumbers: string[];
 }
 
 export interface DetectInput {

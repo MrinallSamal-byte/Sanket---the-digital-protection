@@ -96,7 +96,9 @@ function buildResult(rawText: string): AnalysisResult {
       typeof parsed.confidence === 'number' && Number.isFinite(parsed.confidence)
         ? Math.max(0, Math.min(100, Math.round(parsed.confidence)))
         : 50,
-    category: nonEmptyString(parsed.category),
+    // The id feeds the public /stats page and the model can be steered by the
+    // forwarded text, so only a plain snake_case id gets through.
+    category: /^[a-z][a-z0-9_]{1,39}$/.test(String(parsed.category)) ? String(parsed.category) : null,
     categoryLabel: nonEmptyString(parsed.categoryLabel),
     language: nonEmptyString(parsed.language) ?? 'en',
     explanation: nonEmptyString(parsed.explanation) ?? 'Unable to generate an explanation for this message.',
