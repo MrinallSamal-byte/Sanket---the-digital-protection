@@ -42,6 +42,7 @@ button:disabled { opacity: 0.5; }
 #result.suspicious .verdict strong { color: #b57e14; }
 #result.safe .verdict strong { color: #2c7a4b; }
 .verdict { margin: 0; font-size: 15px; }
+button:focus-visible, a:focus-visible { outline: 2px solid #101a33; outline-offset: 2px; }
 .verdict span { font-size: 11px; color: #667; text-transform: uppercase; }
 #result p { margin: 6px 0 0; }
 #result ul { margin: 6px 0 0; padding-left: 18px; }
@@ -53,7 +54,7 @@ button:disabled { opacity: 0.5; }
   background: #101a33; color: #fff;
 }
 .links a + a { background: #fff; color: #101a33; border: 2px solid #101a33; }
-.source { color: #889; font-size: 11px; }
+.source { color: #556; font-size: 11px; }
 
 footer { margin-top: 10px; text-align: right; }
 footer a { color: #2c5f7c; font-weight: 600; text-decoration: none; font-size: 12px; }

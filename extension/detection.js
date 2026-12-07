@@ -181,7 +181,7 @@
       severity: 'high',
       // The lookbehind skips genuine bank advisories ("never share your OTP").
       patterns: [
-        /(?<!(never|not|n't)\s+((ask|asks|asked|you|to|ever)\s+){0,4})\b(share|send|tell|forward|give|provide|read\s*out)\b(\s+(me|us|the|your|that|this|\d[\s-]?digit))*\s+(otp\b|one[- ]time\s*password|upi\s*pin|atm\s*pin|cvv\b|verification\s*code)/i,
+        /(?<!(never|not|n't)\s+((ask|asks|asked|you|to|ever)\s+){0,4})\b(share|send|tell|forward|give|provide|read\s*out)\b(\s+(me|us|the|your|that|this|\d[\s-]?digit))*\s+(otp\b|one[- ]time\s*password|upi\s*pin|atm\s*pin|cvv\b|verification\s*code)(?!\s+(only\s+)?with\s+(the\s+|your\s+|our\s+)?(delivery|driver|rider|captain))/i,
         /(otp|ओटीपी)\s*(बताएं|बताइए|बताओ|भेजें|भेजिए|शेयर\s*करें)/i,
         /otp\s*(bataiye|batao|bataye|bata\s*do|bhejo|bhej\s*do|bhejiye)/i,
       ],
@@ -446,8 +446,14 @@
   // contain this vocabulary, so the banner needs corroborating signals.
   // ponytail: wording + dismissal is the honest fix for that false positive;
   // a domain allowlist would be whack-a-mole.
+  // Release pages and app stores name .apk files all the time; in a forwarded
+  // message that is a strong sign, on a web page it needs corroboration.
+  const PAGE_DEMOTED = new Set(['malicious_apk']);
+
   function pageSignal(scan, riskyLinkCount) {
-    const categories = scan.matchedCategories.filter((m) => m.severity !== 'low');
+    const categories = scan.matchedCategories
+      .filter((m) => m.severity !== 'low')
+      .map((m) => (PAGE_DEMOTED.has(m.id) ? { ...m, severity: 'medium' } : m));
     const hasHigh = categories.some((m) => m.severity === 'high');
     const signalCount = categories.length + (riskyLinkCount > 0 ? 1 : 0);
     let level = 'none';

@@ -33,14 +33,24 @@ $('check').addEventListener('click', async () => {
   const text = $('input').value.trim();
   if (!text) return;
   $('check').disabled = true;
+  $('error').hidden = true;
   $('check').textContent = 'Checking…';
   try {
     const result = await chrome.runtime.sendMessage({ type: 'sanket-check-text', text });
-    if (result) renderResult(result);
+    if (!result) throw new Error('no response');
+    renderResult(result);
+  } catch {
+    $('result').hidden = true;
+    $('error').textContent = 'The check did not run. Close this popup and try again.';
+    $('error').hidden = false;
   } finally {
     $('check').disabled = false;
     $('check').textContent = 'Check it';
   }
+});
+
+$('input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('check').click();
 });
 
 $('open-options').addEventListener('click', (e) => {

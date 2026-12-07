@@ -16,10 +16,11 @@
 
   <p id="page-status" class="status" hidden></p>
 
-  <textarea id="input" rows="5" maxlength="10000" placeholder="Paste the suspicious message, email, or link…"></textarea>
+  <textarea id="input" aria-label="Message to check" rows="5" maxlength="10000" placeholder="Paste the suspicious message, email, or link…"></textarea>
   <button id="check">Check it</button>
+  <p id="error" class="status bad" role="alert" hidden></p>
 
-  <div id="result" hidden>
+  <div id="result" role="status" aria-live="polite" hidden>
     <p class="verdict"><strong id="verdict-label"></strong> <span id="verdict-confidence"></span></p>
     <p id="explanation"></p>
     <ul id="flags"></ul>

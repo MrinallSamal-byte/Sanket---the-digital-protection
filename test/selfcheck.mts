@@ -153,6 +153,8 @@ const corroborated = ExtDetect.pageSignal(ExtDetect.scanText('congratulations yo
 assert.ok(corroborated.showBanner, 'medium match + risky links must show the banner');
 assert.equal(ExtDetect.pageSignal(ExtDetect.scanText(PARITY_TEXTS[3]), 0).level, 'none');
 
+assert.equal(ExtDetect.pageSignal(ExtDetect.scanText('Download app-release.apk'), 0).showBanner, false, 'an .apk name alone is badge-only');
+
 // manifest sanity: valid JSON and every referenced file exists
 const manifest = JSON.parse(readFileSync(new URL('../extension/manifest.json', import.meta.url), 'utf-8'));
 assert.equal(manifest.manifest_version, 3);

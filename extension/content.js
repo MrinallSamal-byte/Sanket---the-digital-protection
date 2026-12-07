@@ -12,6 +12,7 @@
   const RESCAN_DEBOUNCE_MS = 1500;
 
   let lastSignal = { level: 'none', categories: [], riskyLinkCount: 0 };
+  let bannerKey = null; // what the visible banner says, to avoid re-rendering it
   let dismissedAtLevel = null; // once dismissed, only a HIGHER level re-shows the banner
   let scanTimer = null;
 
@@ -75,6 +76,7 @@
     banner.id = 'sanket-banner';
     banner.setAttribute('data-sanket-ui', '1');
     banner.className = signal.level === 'high' ? 'sanket-banner-high' : 'sanket-banner-medium';
+    banner.setAttribute('role', 'alert');
 
     const label = signal.categories.length
       ? signal.categories.map((c) => c.label).slice(0, 2).join(' / ')
@@ -105,10 +107,14 @@
 
     banner.append(strong, msg, report, close);
     document.documentElement.appendChild(banner);
+    bannerKey = keyOf(signal);
   }
+
+  const keyOf = (signal) => `${signal.level}:${signal.categories.map((c) => c.id).join(',')}`;
 
   function removeBanner() {
     document.getElementById('sanket-banner')?.remove();
+    bannerKey = null;
   }
 
   // ---- verdict overlay (context menu / popup results) --------------------------
@@ -117,6 +123,7 @@
     const box = document.createElement('div');
     box.id = 'sanket-overlay';
     box.setAttribute('data-sanket-ui', '1');
+    box.setAttribute('role', 'status');
 
     if (loading) {
       box.className = 'sanket-overlay sanket-overlay-loading';
@@ -192,8 +199,8 @@
     chrome.runtime.sendMessage({ type: 'sanket-page-signal', level: signal.level }).catch(() => {});
 
     const worseThanDismissed = !dismissedAtLevel || LEVEL_ORDER[signal.level] > LEVEL_ORDER[dismissedAtLevel];
-    if (signal.showBanner && worseThanDismissed) renderBanner(signal);
-    else if (signal.level === 'none') removeBanner();
+    if (!signal.showBanner) removeBanner();
+    else if (worseThanDismissed && keyOf(signal) !== bannerKey) renderBanner(signal);
   }
 
   function scheduleScan() {
@@ -211,8 +218,13 @@
     if (!autoScan) return; // overlays for explicit checks still work above
     scan();
     new MutationObserver((mutations) => {
-      // Ignore churn caused by our own UI.
-      if (mutations.every((m) => m.target instanceof Element && m.target.closest('[data-sanket-ui]'))) return;
+      // Ignore churn caused by our own UI - including adding or removing the
+      // banner itself, whose mutation target is <html>, not our element.
+      const isOurs = (n) => n instanceof Element && !!n.closest('[data-sanket-ui]');
+      const ownChange = (m) =>
+        isOurs(m.target) ||
+        (m.type === 'childList' && [...m.addedNodes, ...m.removedNodes].every((n) => n instanceof Element && n.hasAttribute('data-sanket-ui')));
+      if (mutations.every(ownChange)) return;
       scheduleScan();
     }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
   });

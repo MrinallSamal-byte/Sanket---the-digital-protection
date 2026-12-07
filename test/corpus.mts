@@ -34,6 +34,7 @@ export const CORPUS_LEGIT: string[] = [
   'Your courier is on hold at the front desk, please collect it',
   'Can you accept my payment request for dinner?',
   'Dinner at 8 tonight? Bring the badminton racket.',
+  'Your order is out for delivery. Share this OTP with the delivery agent: 4821',
   'किसी को भी अपना OTP न बताएं।',
 ];
 
