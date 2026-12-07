@@ -36,8 +36,8 @@ export const SCAM_PATTERNS: ScamPattern[] = [
       /money\s*laundering.{0,30}(your name|your account)/i,
       /डिजिटल\s*(अरेस्ट|गिरफ्तार)/,
       /गिरफ्तारी\s*(का\s*)?वारंट/,
-      /(सीबीआई|cbi|पुलिस|कस्टम).{0,40}(गिरफ्तार|वारंट)/i,
-      /giraftar.{0,30}(warrant|kar\s*liya|honge|karenge)/i,
+      /(सीबीआई|cbi|पुलिस|कस्टम).{0,40}(आपको.{0,15}गिरफ्तार|आपके\s*(खिलाफ|नाम).{0,20}वारंट)/i,
+      /(aapko|aap\s*ko|apko).{0,30}giraftar|giraftari?\s*(ka\s*)?warrant/i,
     ],
   },
   {
@@ -146,8 +146,8 @@ export const SCAM_PATTERNS: ScamPattern[] = [
       /electricity.{0,25}(disconnect|bill.{0,10}due|bill.{0,10}pending)/i,
       /power.{0,15}(cut|disconnect).{0,20}(today|tonight)/i,
       /update.{0,15}meter.{0,15}(number|details)/i,
-      /बिजली.{0,40}(काट|कट\s*(जाएगा|जाएगी|दी))/,
-      /(bijli|bijlee).{0,50}(kat|kaat|cut)/i,
+      /बिजली.{0,40}(काट\s*(दी|दिया|जा)|काटा\s*जा|कट\s*(जाएगा|जाएगी))/,
+      /(bijli|bijlee).{0,50}(kaat|kat\s*(jay|jaa|diya|di\b)|cut\s*(ho|kar|diya|jay))/i,
     ],
   },
   {

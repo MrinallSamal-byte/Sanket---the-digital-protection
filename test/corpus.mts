@@ -35,6 +35,10 @@ export const CORPUS_LEGIT: string[] = [
   'Can you accept my payment request for dinner?',
   'Dinner at 8 tonight? Bring the badminton racket.',
   'Your order is out for delivery. Share this OTP with the delivery agent: 4821',
+  'पुलिस ने चोरी के आरोपी को गिरफ्तार किया।',
+  'Police ne chor ko giraftar kar liya',
+  'शहर में बिजली कटौती से लोग परेशान',
+  'Bijli katoti se log pareshan',
   'किसी को भी अपना OTP न बताएं।',
 ];
 
