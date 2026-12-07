@@ -4,7 +4,7 @@ Real-time scam protection in the browser: the same rule engine as the Sanket web
 
 ## What it does
 
-- **Automatic page scan (offline, on-device)** — watches page text for the 12 India-focused scam patterns (digital arrest, UPI collect-request, fake KYC, lottery/KBC, job scams…) and scores every link (brand impersonation, shorteners, suspicious TLDs, IP hosts). Strong matches show a dismissible warning banner; risky links get a red wavy underline with a plain-language tooltip; the toolbar icon shows a red/amber badge.
+- **Automatic page scan (offline, on-device)** — watches page text for 17 India-focused scam patterns (digital arrest, UPI collect-request, fake KYC, lottery/KBC, job scams…) and scores every link (brand impersonation, shorteners, suspicious TLDs, IP hosts). Strong matches show a dismissible warning banner; risky links get a red wavy underline with a plain-language tooltip; the toolbar icon shows a red/amber badge.
 - **Right-click → "Check with Sanket"** — checks any selected text (an email, a DM, a forwarded message) and shows a verdict card on the page.
 - **Popup** — paste anything, get a verdict; also shows the current page's scan status.
 

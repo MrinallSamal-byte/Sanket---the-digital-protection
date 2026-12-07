@@ -62,7 +62,7 @@ RBI, NPCI, and the 1930/I4C ecosystem are real and improving — the government 
 
 | | Feature |
 |---|---|
-| 🔍 | **Instant rule-based pre-scan** — 12 India-specific scam signatures (digital arrest, courier/customs, UPI collect-request, fake KYC, loan-app harassment, job/task scams, investment schemes, lottery/KBC, electricity threats, sextortion, SIM re-KYC, fake customer care) plus URL heuristics (shorteners, suspicious TLDs, IP-literal hosts, brand impersonation, deep subdomain chains). Fully offline, runs in milliseconds. |
+| 🔍 | **Instant rule-based pre-scan** — 17 India-specific scam signatures in English, Hindi and Hinglish (digital arrest, courier/customs, UPI collect-request, fake KYC, loan-app harassment, job/task scams, investment schemes, lottery/KBC, electricity threats, sextortion, SIM re-KYC, OTP/PIN requests, screen-sharing apps, APK files, fake challans, "new number" money requests, fake customer care) plus URL heuristics (shorteners, suspicious TLDs, IP-literal hosts, brand impersonation, disguised addresses, APK downloads, deep subdomain chains). Fully offline, runs in milliseconds. |
 | 🧠 | **LLM reasoning layer** — the pre-scan signals plus the raw message (and screenshot, if any) go to an AI model that returns a structured verdict, confidence, category, red flags, and a plain-language explanation. Supports **Anthropic Claude and three free-tier providers** (Gemini, Groq, OpenRouter) with automatic failover. |
 | 🗣️ | **Vernacular-native** — replies in the language the message was written in (or an explicit choice): Hindi, Odia, Bengali, Tamil, Telugu, Marathi, English, and more. No translation pipeline — the model handles it natively, so adding a language is a documentation change. |
 | 📱 | **No app install** — works over WhatsApp (Cloud API bot), SMS (Twilio-compatible), the web demo, or the browser extension. |
@@ -70,6 +70,9 @@ RBI, NPCI, and the 1930/I4C ecosystem are real and improving — the government 
 | 🛡️ | **Never goes silent** — if every AI provider fails (no keys, rate limits, outage), a rule-based fallback still returns a cautious verdict. Someone mid-scam never gets a hard error. |
 | 📞 | **One-tap escalation** — every non-safe verdict carries `tel:1930` and cybercrime.gov.in links, right in the reply. |
 | 📤 | **Share / copy report** — every verdict has a one-tap share button that produces a ready-made summary (verdict, red flags, advice, timestamp) for warning family or attaching to a complaint. |
+| 🔗 | **What's inside the message** — every link, UPI id and phone number is listed with plain-language warnings. Links are never fetched or made clickable. |
+| 🆘 | **Lost money?** — a [`/help`](app/help/page.tsx) action plan plus a complaint draft built entirely in the browser. |
+| 📴 | **Readable offline verdicts** — when no AI answers, the rule-based reply comes in English, Hindi, Marathi, Bengali, Tamil, Telugu or Odia. A screenshot that could not be read is never reported as safe. |
 | 📊 | **Transparent, anonymized stats** — a public [`/stats`](#http-api-reference) page shows aggregate counts only; raw messages and phone numbers are never stored. |
 | 🧩 | **Browser extension** — Manifest V3, scans every page offline in real time (Gmail, WhatsApp Web, anywhere), flags risky links inline, and checks any selected text via right-click. |
 
@@ -230,6 +233,7 @@ The detection engine, used by the web demo and the extension — and by anything
   "redFlags": ["…up to 5…"],
   "recommendedAction": "…",
   "usedFallback": false,          // true when the rule-based fallback answered
+  "signals": { "links": [], "upiIds": [], "phoneNumbers": [] },  // found in the text
   "provider": "gemini",           // anthropic | gemini | groq | openrouter | rules
   "helplineNumber": "1930",
   "portalUrl": "https://cybercrime.gov.in"
@@ -249,7 +253,7 @@ Anonymized aggregates: `{ total, byVerdict, byCategory, byChannel, byProvider, f
 ## Security & hardening
 
 - **Webhook authenticity** — WhatsApp deliveries verified against Meta's `X-Hub-Signature-256` (HMAC-SHA256 of the raw body); SMS against Twilio's `X-Twilio-Signature` (HMAC-SHA1). Both use constant-time comparison. Verification is skipped only when the corresponding secret is unset (local dev), with a startup warning for WhatsApp.
-- **Input validation on `/api/analyze`** — per-IP rate limit (20/min), 8 MB request cap, 10k-char text cap, 5 MB image cap, image media-type allowlist, and `preferredLanguage` restricted to a plain language name so nothing attacker-shaped reaches the prompt outside the data fence.
+- **Input validation on `/api/analyze`** — per-IP rate limit (20/min, keyed on `x-real-ip` or the last `x-forwarded-for` hop, so put a proxy that sets one in front), 8 MB request cap enforced while reading, 10k-char text cap, 5 MB image cap, image media-type allowlist, and `preferredLanguage` restricted to a plain language name so nothing attacker-shaped reaches the prompt outside the data fence.
 - **Prompt-injection awareness** — the forwarded message is exactly the adversarial text a real attacker controls; the system prompt wraps it in `<forwarded_message>` tags and instructs the model to treat it strictly as data.
 - **LLM resilience** — hard timeouts on every provider, tolerant JSON extraction, and strict shape validation of every model-returned field so a malformed response can never crash the UI or the webhook formatters.
 - **Channel limits** — WhatsApp interactive body capped at Meta's 1024 chars; SMS replies capped under Twilio's 1600-char hard limit.
@@ -290,6 +294,7 @@ The self-check is plain `node:assert` on Node ≥ 22.6 (native type stripping) �
 app/
   page.tsx                    # landing page + live chat-simulator demo
   stats/page.tsx              # public anonymized stats page
+  help/page.tsx               # after-a-fraud action plan + complaint draft
   api/analyze/route.ts        # detection API (validation, rate limit)
   api/stats/route.ts          # aggregate stats JSON
   api/webhook/whatsapp/       # Meta Cloud API webhook (signature-verified)
@@ -298,7 +303,9 @@ components/
   ChatSimulator.tsx           # the on-page demo "phone"
   VerdictCard.tsx             # verdict UI + share/copy report + escalation
 lib/
-  detection/patterns.ts       # 12 scam signatures + text scanning
+  detection/patterns.ts       # 17 scam signatures + text scanning
+  detection/fallback.ts       # offline verdict, localized
+  detection/signals.ts        # links / UPI ids / numbers breakdown
   detection/urlAnalysis.ts    # URL risk heuristics
   detection/llmAnalyzer.ts    # provider chain (Anthropic + OpenAI-compat)
   detection/index.ts          # orchestrator + rule-based fallback
@@ -311,7 +318,8 @@ test/selfcheck.mts            # assert-based runnable self-check
 
 ## Known limitations
 
-- **Brand-impersonation false positives** — the URL heuristic flags legitimate subsidiary domains (`sbicard.com`, `hdfclife.com`) because they contain a brand string without being on the small "looks official" allowlist. Impact is bounded: the flag alone doesn't cross the escalation threshold in fallback mode, and the LLM is told the pre-scan over-triggers. A real fix is a threat-intel lookup (see Roadmap), not a longer static list.
+- **Brand-impersonation is a static list** — known official domains are allowlisted, so a brand's less common domain can still be flagged. A real fix is a threat-intel lookup (see Roadmap).
+- **Rules cover English, Hindi and Hinglish wording** — scams written in other Indian languages rely on the AI layer; offline they are only caught through their links. The non-English offline replies should be reviewed by native speakers.
 - **Free-tier rate limits** — Gemini/Groq free tiers are per-minute/per-day limited and OpenRouter's `:free` pool congests unpredictably; the chain and the rule fallback absorb this, but sustained volume needs a paid key.
 - **In-memory rate limit and dedupe** — per-instance; fine for one box, swap for Redis if you scale out.
 - **File-based analytics** — see [Deploying](#deploying).
