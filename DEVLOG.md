@@ -13,3 +13,4 @@
 - 2026-08-05: Took stock of what is done and what is still open in this repo.
 - 2026-08-10: Short refamiliarisation pass after some time away from this project.
 - 2026-10-12: Reviewed the recent layout tweaks and noted one spacing detail to revisit.
+- 2026-12-31: reviewed the remaining todos and picked the top three.
